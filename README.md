@@ -159,11 +159,17 @@ One Action Group (`ag-brands-advisory-central`) routes all alerts to the configu
 | `alert-cosmos-throttled`              | Cosmos DB        | Throttled requests (429) > 0    | 1        |
 | `alert-plan-cpu-high`                 | App Service Plan | CPU > 80 % for 5 min            | 2        |
 | `alert-plan-memory-high`              | App Service Plan | Memory > 85 % for 5 min         | 2        |
-| `alert-appinsights-failed-requests`   | App Insights     | Failed requests > 10 in 5 min, excluding 404s | 2        |
+| `alert-appinsights-failed-requests`   | App Insights     | Failed requests > 10 in 5 min per website, excluding 404s, 405s and 429s | 2        |
 | `alert-kv-auth-failures`              | Key Vault        | HTTP 403 responses > 5 in 5 min | 2        |
 | `alert-storage-availability`          | Storage Account  | Availability < 99 %             | 1        |
 
 Severity scale: 0 = Critical, 1 = Error, 2 = Warning, 3 = Informational, 4 = Verbose.
+
+The failed-request alert is split by the `cloud/roleName` metric dimension. Each
+fired alert identifies the affected application in its dimensions (for example,
+`app-robert-brands-com`), both in the Azure portal and in notifications using the
+common alert schema. Every application sending telemetry must therefore set a
+stable, unique `cloud_RoleName`.
 
 **Tags applied to all resources:**
 

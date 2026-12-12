@@ -25,7 +25,12 @@ param keyVaultName string
 param storageAccountName string
 
 @description('Resource tags.')
-param tags object = {}
+param tags object = {
+  environment: 'prod'
+  tier:        'central'
+  project:     'brands-advisory-central-infra'
+  'managed-by': 'bicep'
+}
 
 // ---------------------------------------------------------------------------
 // Action Group — primary notifications
@@ -244,7 +249,7 @@ resource failedRequestsAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
   location: 'global'
   tags: tags
   properties: {
-    description: 'More than 10 failed HTTP requests in 5 minutes, excluding normal 404 Not Found and expected 429 throttling responses.'
+    description: 'More than 10 failed HTTP requests in 5 minutes for one application, excluding expected 404, 405 and 429 responses. The affected website is reported as the cloud/roleName dimension.'
     severity: 2
     enabled: true
     scopes: [resourceId('Microsoft.Insights/components', appInsightsName)]
@@ -264,7 +269,12 @@ resource failedRequestsAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
             {
               name: 'request/resultCode'
               operator: 'Exclude'
-              values: ['404', '429']
+              values: ['404', '405', '429']
+            }
+            {
+              name: 'cloud/roleName'
+              operator: 'Include'
+              values: ['*']
             }
           ]
         }
